@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>원자력공학과 과목 지도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for students, calm and exact
+   IDEA the department's printed curriculum chart, made touchable: same four category colours, same field bands
+   PICTURE the full 8-semester prerequisite map, pannable and zoomable, paths light up when a course is picked
+   COLOUR white ground, ink near-black, Hanyang navy for headers and highlights, chart's blue/green/yellow/orange for categories
+   TYPE IBM Plex Sans KR for everything
+   LAYOUT header strip, map or list fills the rest; detail panel on the right on wide screens, bottom sheet on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#1b1d21,#e8eaee);--muted:light-dark(#5b626d,#a3abb7);--line:light-dark(#e2e5ea,#2a3039);--line2:light-dark(#c9ced6,#3a414c);--surf:light-dark(#f3f4f6,#181c22);--mapbg:light-dark(#f6f7f9,#12161b);--band:light-dark(#e8ebf0,#1c222a);--tab:light-dark(#3a4352,#2c3644);--navy:#0e4a84;--acc:light-dark(#0e4a84,#8cc0ff);--edge:light-dark(#8e97a4,#6f7987);
+--c-gy:light-dark(#e2eefa,#1b2a3c);--t-gy:light-dark(#1f4e86,#a7cbf2);--m-gy:#9dc3e6;
+--c-gc:light-dark(#e5f2da,#1d2d16);--t-gc:light-dark(#3a6316,#b9de95);--m-gc:#a9d18e;
+--c-mc:light-dark(#fdf0c6,#382e0e);--t-mc:light-dark(#755400,#f2d27c);--m-mc:#ffd966;
+--c-md:light-dark(#fce3d5,#3b2116);--t-md:light-dark(#983e12,#f5b895);--m-md:#f4b183;
+--warnbg:light-dark(#fff6e0,#2e2610);--warnink:light-dark(#6d4b00,#f0d58e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{display:grid;grid-template-columns:auto auto 1fr;grid-template-areas:"brand seg srch";align-items:center;gap:12px 20px;padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);position:relative;z-index:20;background:var(--bg)}
+.brand{grid-area:brand}
+.brand h1{margin:0;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.seg{grid-area:seg;display:flex;background:var(--surf);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:8px;font-size:15px;color:var(--muted);min-height:40px;white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line)}
+.srch{grid-area:srch;justify-self:end;width:min(320px,100%);position:relative}
+.srch input{width:100%;height:42px;border:1px solid var(--line2);border-radius:10px;padding:0 12px 0 36px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.srch svg{position:absolute;left:11px;top:13px;width:16px;height:16px;stroke:var(--muted)}
+.sbtn{grid-area:sbtn;display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);align-items:center;justify-content:center}
+.sbtn svg{width:18px;height:18px;stroke:var(--ink)}
+.results{position:absolute;top:48px;left:0;right:0;background:var(--bg);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0/.14);max-height:60vh;overflow:auto;padding:6px}
+.results button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px;border-radius:8px}
+.results button:hover,.results button:focus-visible{background:var(--surf)}
+.results small{color:var(--muted);white-space:nowrap}
+.results .none{padding:10px;color:var(--muted);font-size:15px}
+#stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);position:relative;background:var(--bg)}
+#stage.open{grid-template-columns:minmax(0,1fr) 400px}
+#stage.pfs{position:fixed;inset:0;z-index:60}
+.view{grid-column:1;grid-row:1;position:relative;min-height:0}
+.view[hidden]{display:none}
+#mapView{background:var(--mapbg);overflow:hidden}
+#mapBox{position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#mapBox.drag{cursor:grabbing}
+#mapBox svg{width:100%;height:100%;display:block}
+.yh{fill:var(--navy)}
+.yt{fill:#fff;font-size:15px;font-weight:600}
+.st{fill:var(--muted);font-size:12px}
+.ysep{stroke:var(--line2);stroke-width:1}
+.bandr{fill:var(--band)}
+.bandt{fill:var(--tab)}
+.bandl{fill:#fff;font-size:12px;font-weight:500}
+.edge{fill:none;stroke:var(--edge);stroke-width:1.6}
+.edge.dash{stroke-dasharray:5 4}
+.edge.hl{stroke:var(--acc);stroke-width:2.8}
+.edge.dim{opacity:.18}
+.node{cursor:pointer}
+.node rect{stroke:rgb(0 0 0/.08);stroke-width:1}
+.node text{fill:#1c1c1a;font-size:13px;font-weight:500;pointer-events:none}
+.node.gy rect{fill:var(--m-gy)}.node.gc rect{fill:var(--m-gc)}.node.mc rect{fill:var(--m-mc)}.node.md rect{fill:var(--m-md)}
+.node.dim{opacity:.22}
+.node.sel rect{stroke:var(--acc);stroke-width:3.5}
+.node.rel rect{stroke:var(--acc);stroke-width:1.6}
+.node:focus{outline:none}
+.node:focus-visible rect{stroke:var(--acc);stroke-width:3}
+.maplegend{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 80px);pointer-events:none}
+.maplegend .key{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:999px;padding:3px 10px}
+.maplegend svg{width:22px;height:6px}
+.mapctl{position:absolute;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.mapctl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgb(0 0 0/.08)}
+.mapctl button:hover{border-color:var(--acc)}
+.mapctl svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.maphint{position:absolute;left:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));margin:0;font-size:13px;color:var(--muted);background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:8px;padding:4px 10px;max-width:calc(100% - 84px)}
+#listView{overflow:auto;-webkit-overflow-scrolling:touch}
+.lw{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 32px}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:var(--bg);font-size:15px;color:var(--ink)}
+.pill[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{display:inline-flex;align-items:center;border-radius:999px;padding:3px 11px;font-size:14px;white-space:nowrap;border:0}
+.cats .chip{min-height:34px;padding:0 13px}
+.cats .chip[aria-pressed=false]{opacity:.38}
+.gy{--cb:var(--c-gy);--ct:var(--t-gy)}.gc{--cb:var(--c-gc);--ct:var(--t-gc)}.mc{--cb:var(--c-mc);--ct:var(--t-mc)}.md{--cb:var(--c-md);--ct:var(--t-md)}
+.chip.gy,.chip.gc,.chip.mc,.chip.md{background:var(--cb);color:var(--ct)}
+.semline{font-size:14px;color:var(--muted);margin:12px 2px 8px}
+.card{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px}
+.card:hover{border-color:var(--line2)}
+.card.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.card .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card b{font-size:17px;font-weight:500;line-height:1.35}
+.card p{margin:4px 0 0;font-size:15px;color:var(--muted)}
+.card p.none{font-style:normal;color:color-mix(in srgb,var(--muted) 75%,transparent)}
+.card .tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;font-size:13px;padding:2px 9px;border-radius:7px;background:var(--surf);color:var(--muted);white-space:nowrap}
+.tag.warn{background:var(--warnbg);color:var(--warnink)}
+.sub{font-size:15px;font-weight:500;margin:22px 2px 8px}
+.sub .cnt{font-weight:400;color:var(--muted);font-size:14px;margin-left:4px}
+.empty{color:var(--muted);padding:18px 4px}
+.foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.6}
+.foot a{color:var(--acc)}
+.foot p{margin:0 0 8px}
+.info p{font-size:15px;line-height:1.7;margin:0 0 12px}
+.info a{color:var(--acc)}
+#panel{grid-column:2;grid-row:1;border-left:1px solid var(--line);overflow:auto;padding:18px 20px 28px;background:var(--bg)}
+#panel[hidden],#backdrop[hidden]{display:none}
+.ph{display:flex;justify-content:space-between;align-items:center;margin:-6px -8px 4px}
+.back{border:0;background:none;color:var(--muted);font-size:15px;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;border-radius:8px}
+.back svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.x{border:0;background:none;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.x svg{width:18px;height:18px;stroke:var(--muted);stroke-width:2}
+.back:hover,.x:hover{background:var(--surf)}
+#panel h2{margin:0 0 10px;font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.row .chip{font-size:14px}
+.sumbox{background:var(--surf);border-radius:12px;padding:12px 14px;margin:14px 0}
+.lbl{font-size:14px;color:var(--muted);margin:16px 0 6px}
+.sumbox .lbl{margin:0 0 4px}
+.sumbox p{margin:0;font-size:16px}
+.sumbox.blank p{color:var(--muted);font-size:15px}
+.more{border:0;background:none;color:var(--acc);font-size:15px;padding:8px 0;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.more svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;transition:transform .2s}
+.more[aria-expanded=true] svg{transform:rotate(180deg)}
+.orig{font-size:15px;line-height:1.75}
+.orig p{margin:0 0 10px}
+.orig h3{font-size:15px;font-weight:600;margin:12px 0 4px}
+.note{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}
+.note p{margin:0}.note p+p{margin-top:4px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0 4px}
+.link{border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:5px 10px;font-size:14px;min-height:36px;color:var(--ink)}
+.link small{color:var(--muted);margin-left:4px}
+.link:hover{border-color:var(--acc)}
+.nolink{font-size:15px;color:var(--muted)}
+.must{margin:0 0 8px;font-size:14px;color:var(--warnink);background:var(--warnbg);border-radius:8px;padding:8px 10px}
+.meta{font-size:14px;color:var(--muted);margin-top:16px}
+.loc{margin-top:16px;width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);font-size:15px;font-weight:500}
+.loc:hover{border-color:var(--acc);color:var(--acc)}
+#backdrop{position:fixed;inset:0;background:rgb(0 0 0/.32);z-index:40}
+@media(max-width:959px){
+#stage.open{grid-template-columns:minmax(0,1fr)}
+#panel{position:fixed;left:0;right:0;bottom:0;max-height:60vh;max-height:60dvh;border-left:0;border-radius:18px 18px 0 0;z-index:50;box-shadow:0 -8px 32px rgb(0 0 0/.18);padding:10px 18px calc(24px + env(safe-area-inset-bottom,0px));animation:up .22s ease-out}
+#panel::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 6px}
+}
+@media(min-width:960px){#backdrop{display:none!important}}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#panel{animation:none}.more svg{transition:none}}
+@media(max-width:720px){
+.top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand sbtn" "seg seg";padding-top:8px;padding-bottom:8px}
+.brand h1{font-size:18px}
+.brand p{display:none}
+.sbtn{display:flex}
+.srch{display:none;justify-self:stretch;width:100%}
+.top.searching{grid-template-areas:"brand sbtn" "srch srch" "seg seg"}
+.top.searching .srch{display:block}
+.seg button{flex:1}
+.maphint{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="brand"><h1>원자력공학과 과목 지도</h1><p>학부 24–27 교육과정 · 2026 이수체계도 기준</p></div>
+  <div class="seg" role="tablist" aria-label="보기 방식">
+    <button id="tabMap" role="tab" aria-selected="true" aria-controls="mapView">이수체계도</button>
+    <button id="tabList" role="tab" aria-selected="false" aria-controls="listView">학기별 목록</button>
+  </div>
+  <button class="sbtn" id="sbtn" aria-label="과목 검색" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+  <div class="srch" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="과목명이나 키워드 검색" autocomplete="off" aria-label="과목명이나 키워드 검색" aria-controls="results">
+    <div class="results" id="results" hidden></div>
+  </div>
+</header>
+<main id="stage">
+  <section class="view" id="mapView" aria-label="이수체계도">
+    <div id="mapBox" tabindex="0" aria-label="이수체계도 지도. 드래그로 이동, 확대·축소 가능"><svg id="map" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arN" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--edge)"/></marker>
+        <marker id="arH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--acc)"/></marker>
+      </defs>
+      <g id="vp"></g></svg></div>
+    <div class="maplegend" aria-hidden="true">
+      <span class="key"><span class="chip gy">교양필수</span><span class="chip gc">전공기초</span><span class="chip mc">전공핵심</span><span class="chip md">전공심화</span></span>
+      <span class="key"><svg viewBox="0 0 22 6"><path d="M0 3H22" stroke="var(--edge)" stroke-width="2"/></svg>선이수 관계</span>
+    </div>
+    <p class="maphint">드래그로 이동 · 휠이나 두 손가락으로 확대 · 과목을 누르면 정보</p>
+    <div class="mapctl">
+      <button id="zinfo" aria-label="안내" title="안내"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+      <button id="zin" aria-label="확대" title="확대"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="zout" aria-label="축소" title="축소"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="zreset" aria-label="전체 보기로 초기화" title="초기화"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
+      <button id="zfs" aria-label="전체화면" title="전체화면"><svg viewBox="0 0 24 24" id="fsIcon"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+  </section>
+  <section class="view" id="listView" aria-label="학기별 목록" hidden>
+    <div class="lw">
+      <div class="pills" id="pills" role="tablist" aria-label="학기"></div>
+      <div class="cats" id="cats" aria-label="이수구분 필터"></div>
+      <div id="cards"></div>
+      <footer class="foot">
+        <p>선이수 과목이 있는 과목은 선이수 과목을 듣지 않으면 수강이 제한돼요. 다만 교수님에 따라 수강이 허락될 수 있으니, 정확한 조건은 한양대학교 수강신청시스템 → 수강편람에서 확인하거나 학과 사무실이나 담당 교수님께 직접 문의하세요.</p>
+        <p>과목명·학년·학기·이수구분·학점은 <a href="https://nuclear.hanyang.ac.kr/ko/education/curriculum/undergraduate">학과 홈페이지 2024–2027 학부 교육과정</a>, 선이수 관계와 체계도 배치는 학부 24-27과정 이수체계도(2026년 기준), 과목 설명은 원자력공학과 전공과목 소개 설명본을 따랐어요. '체계도 미표시'는 교육과정에는 있지만 2026 이수체계도에는 그려져 있지 않은 과목이에요. 실제 개설 여부와 수강 조건은 수강신청 시스템과 학과 공지에서 꼭 확인하세요.</p>
+      </footer>
+    </div>
+  </section>
+  <div id="backdrop" hidden></div>
+  <aside id="panel" aria-label="과목 정보" hidden></aside>
+</main>
+<script>
+const COURSES = [
+/* ---------- 1학년 1학기 ---------- */
+{id:"calc1",name:"미분적분학1",y:1,s:1,cat:"전공기초",cr:3,code:"GEN2052",unit:100,org:"수학과",row:2,label:"미분적분학1",
+ sum:"일변수 함수의 미분·적분과 테일러 급수",kw:["미분법","연쇄법칙","치환·부분적분","테일러 급수"],
+ desc:"자연과학과 공학의 필수적인 기초과목으로서 일변수 함수(다항함수, 초월 함수 등)에 대한 미분법(곱의 미분법, 연쇄법칙 등)과 적분법(치환적분, 부분적분 등), 테일러 급수 등을 학습하여 수학에 대한 기본원리를 이해하고 이를 응용하는 힘과 과학적인 사고를 길러줌을 그 목표로 한다."},
+{id:"phy1",name:"일반물리학및실험1",y:1,s:1,cat:"전공기초",cr:4,code:"CUL3011",unit:100,org:"물리학과",row:4,label:"일반물리학 및\n실험1",
+ sum:"역학·파동·열역학을 이론 수업과 실험으로 배움",kw:["뉴턴 역학","중력","진동·파동","열역학","실험"],method:["실험"],
+ desc:"본 교과목은 학생들이 원운동, 만유인력, 주기운동과 파동에 대한 기본 개념을 이해하고 관련 문제 해결능력을 기를 수 있도록 한다. 교육은 주당 2시간 이론수업과 2시간의 실험실습으로 이루어진다. 이론수업 시간에는 뉴턴 역학, 중력, 진동, 파동, 열역학 등 여러 자연현상들에 대한 물리학적 기본 원리와 법칙들을 이해하고 과제를 통해 개념을 다지게 된다. 실험수업에서는 물리에서 제시된 원리들을 실험을 통해 직접 조사하고 검증해 봄으로써 과학적인 분석체계를 익힌다."},
+{id:"chem1",name:"일반화학및실험1",y:1,s:1,cat:"전공기초",cr:4,code:"CHM1005",unit:100,org:"화학과",row:3,label:"일반화학 및\n실험1",
+ sum:"원자 구조와 화학 결합에서 출발하는 화학의 기본",kw:["원자 구조","화학 결합","화학 반응","화학 평형","열역학"],method:["실험"],
+ desc:"본 교과목은 물질의 구조와 성질 및 상호작용을 거시적 차원과 미시적 차원에서 이해하도록 한다. 물질 탐구 과정에서 습득된 지식과 과학적 연구방법을 전공분야 및 일상생활에서의 전문적인 판단에 응용할 수 있도록 한다. 교과 내용으로 화학의 기본 개념과 법칙, 원자의 구조 및 화학 결합의 이해를 바탕으로 화학 반응, 기체 및 용액의 성질, 속도론, 화학 평형 및 열역학 등을 체계적으로 다루게 된다."},
+{id:"comp",name:"공학도를위한창의적컴퓨팅",y:1,s:1,cat:"교양필수",cr:3,code:"GEN1031",unit:100,org:"공학교육혁신센터",row:6,label:"공학도를 위한\n창의적 컴퓨팅",
+ sum:"Python으로 공학 문제를 풀어 보는 첫 프로그래밍 수업",kw:["Python","프로그래밍 기초","공학 문제 해결"],method:["코딩"],
+ desc:"공학도에게 컴퓨팅 기술과 프로그래밍은 많은 도움이 될 수 있는 분야이다. 본 교과목은 창의적 아이디어를 Python으로 구현하는 기회를 접해 보고 이를 학습한다. Python이 갖는 강점을 이해하고 Python을 기반으로 공학 문제를 효과적으로 해결하는 방법을 배운다."},
+{id:"read",name:"통합사고와읽기의기술",y:1,s:1,cat:"교양필수",cr:2,code:"CUL0204",unit:100,org:"창의융합교육원(교양국어교육위원회)",row:7,label:"통합 사고와\n읽기의 기술",
+ sum:"복잡한 세계를 비판적으로 읽고 스스로 질문하는 법",kw:["비판적 읽기","성찰","지식 생산"],
+ desc:"본 교과는 학생들이 복잡한 세계를 비판적으로 읽고 성찰하며, 독자로서뿐 아니라 사회적 참여자로서의 책임 있는 독해자이자 지식 생산자로 성장하도록 돕는다. 이러한 읽기 경험을 바탕으로 학생들은 전공과 교양을 넘나들며 지속적으로 학습하고, 변화하는 사회 속에서 스스로 질문을 던지고 해답을 모색할 수 있는 사유의 주체가 될 것이다."},
+{id:"love1",name:"사랑의실천1(한양나눔)",y:1,s:1,cat:"교양필수",cr:2,code:"SYH0001",unit:100,org:"리더십센터(행정부서대학)",row:0,label:"사랑의 실천1\n(한양 나눔)",
+ sum:"1학년 대상 온라인 교양필수, 졸업하려면 꼭 이수",kw:["온라인","나눔교육","졸업 필수"],method:["온라인"],
+ desc:"사랑의실천1(한양나눔)은 대학생활의 가치를 확인하고, 한양대생으로서의 자부심을 고취하며, 인문학적 감성과 소양을 강화하고, 나눔교육을 실천하는 준비된 한양인을 양성합니다. 한양대학교 1학년 학생을 대상으로 온라인으로 진행되는 교양필수 과목으로, 졸업을 위하여 필수적으로 이수해야 합니다."},
+{id:"career1",name:"커리어개발Ⅰ:취.창업진로로드맵",y:1,s:1,cat:"교양필수",cr:1,code:"GEN5029",unit:100,org:"",row:1,label:"커리어개발1",
+ sum:"신입생의 대학생활 적응과 전공 이해를 돕는 과목",kw:["대학생활","자기 개발","전공 이해"],
+ desc:"본 과목은 신입생을 위한 코스로 대학생활에 입문하는 신입생들에게 학교생활의 기본 예절, 학교 시설의 올바른 사용법, 자기 개발을 위한 방법, 더 나아가 보람된 학교생활을 위한 방향을 제시한다. 그리고 앞으로의 대학생활을 원만하게 해 나갈 수 있도록 신입생들의 전공에 대한 이해를 넓히는 데 그 목적이 있다."},
+{id:"words",name:"말과글",y:1,s:1,cat:"교양필수",cr:3,code:"CUL0005",unit:100,org:"창의융합교육원(교양국어교육위원회)",row:5,label:"말과 글"},
+
+/* ---------- 1학년 2학기 ---------- */
+{id:"calc2",name:"미분적분학2",y:1,s:2,cat:"전공기초",cr:3,code:"GEN2053",unit:100,org:"수학과",row:2,label:"미분적분학2",
+ sum:"다변수 함수와 벡터 미적분까지 확장",kw:["편미분","중적분","곡면적","벡터 미적분"],
+ desc:"이 과목은 미분적분학1의 연속 과목으로, 자연과학 및 공학 분야의 기초가 되는 미분적분학과 해석기하학의 핵심 이론을 습득하는 데 목적을 둔다. 이를 통해 향후 전공과목 이수에 필요한 수학적 소양과 논리적인 사고력을 함양하여 다양한 문제를 효과적으로 해결하는 능력을 기른다. 특히 일변수 함수의 미분적분학을 다변수 함수로 확장하여 편미분, 중적분 및 곡면적 등의 개념을 학습하며, 나아가 다변수 벡터함수의 미적분 이론까지 폭넓게 다룸으로써 수학 이론의 공학적 응용 기반을 다진다."},
+{id:"phy2",name:"일반물리학및실험2",y:1,s:2,cat:"전공기초",cr:3,code:"CUL3012",unit:100,org:"물리학과",row:4,label:"일반물리학 및\n실험2",
+ sum:"전기·자기·빛을 이론 수업과 실험으로 배움",kw:["전기와 자기","전자기 회로","전자기파","빛"],method:["실험"],
+ desc:"본 교과목은 학생들이 전기와 자기, 전자기 회로, 전자기파, 빛의 성질에 대한 기본 개념을 이해하고 관련 문제 해결 능력을 기를 수 있도록 한다. 교육은 주당 2시간 이론 수업과 2시간의 실험 실습으로 이루어진다. 이론 수업 시간에는 전기와 자기 관련 여러 현상들에 대한 물리학적 이해 방식을 몇 가지 기본 원리와 법칙들을 토대로 설명하고 학생들은 과제를 통해 개념 이해를 다지게 된다. 실험 수업에서 물리에서 제시된 원리들을 실험을 통해 직접 조사하고 검증해 봄으로써 과학적인 분석 체계를 익힌다."},
+{id:"chem2",name:"일반화학및실험2",y:1,s:2,cat:"전공기초",cr:3,code:"CHM1002",unit:100,org:"화학과",row:3,label:"일반화학 및\n실험2",
+ sum:"용액·산염기·전기화학으로 넓혀 가는 화학",kw:["물질의 상태","용액","산·염기","전기화학","착물화학"],method:["실험"],
+ desc:"일반화학 및 실험1에서 습득한 화학의 기본 개념과 원자의 구조 및 화학 결합의 양자역학적 이해를 바탕으로 물질의 상태, 용액의 성질, 용액 반응, 산과 염기의 반응 등을 반응속도론 및 화학 평형론과 연계하여 체계적으로 다룬다. 물질의 성질에 관하여 정리한 거시적인 화학 이론을 열역학, 전기화학, 착물화학 등에 대하여 심화시킨다."},
+{id:"design",name:"공학입문설계",y:1,s:2,cat:"전공핵심",cr:3,code:"COE2022",unit:200,org:"공학교육혁신센터",row:8,label:"공학입문 설계",
+ sum:"팀별로 라인트레이서를 설계·제작하며 배우는 공학설계",kw:["공학설계 과정","아두이노","센서·회로","라인트레이서"],method:["팀 프로젝트","실습"],
+ desc:"본 교과목은 공학 문제를 설계 문제로 정의하고, 요구조건 분석, 아이디어 도출, 대안 평가, 상세설계, 제작, 시험 및 개선으로 이어지는 공학설계의 기본 과정을 학습하는 이론·실습 병행 과목이다. 전반부에는 공학설계 방법론과 라인트레이서 구현에 필요한 센서, 회로, 구동장치, 제어 및 아두이노 프로그래밍의 기초를 학습한다. 후반부에는 팀 프로젝트를 통해 라인트레이서를 설계·제작하고, 반복 시험과 데이터 분석을 바탕으로 문제점을 진단하여 성능과 신뢰성을 개선한다. 이를 통해 창의적 문제해결, 팀 협업, 기술적 의사소통 및 공학적 의사결정 역량을 함양한다."},
+{id:"ai1",name:"원자력과AI입문",y:1,s:2,cat:"전공핵심",cr:3,code:"NUE1002",unit:100,org:"",row:9,label:"원자력과 AI\n입문",
+ sum:"원자력의 역사부터 AI 적용, 탄소중립까지 훑는 입문",kw:["원자력 기술 혁신","차세대 원자력","4차 산업혁명 기술","탄소중립"],
+ desc:"본 강의는 원자력에 관심이 있는 학생들과 원자력 공학자를 꿈꾸는 학생들에게 원자력공학 입문의 역할을 할 수 있도록 구성되었다. 학생들은 원자력의 태동부터 거듭되어 온 기술 혁신, 첨단·차세대 원자력까지 미래 원자력의 가능성을 탐색할 수 있다. 특히, 4차산업혁명 기술이 원자력 기술에 적용되는 사례들에 대해 다룬다. 또한, 기후위기 시대 국제사회의 온실가스 감축 요구가 현실로 다가온 현재, 국내 상황에서 탄소중립 달성 수단으로 현존하는 탈탄소 에너지 기술인 원자력의 역할에 대해서 알아본다."},
+{id:"imagine",name:"상상과학성찰",y:1,s:2,cat:"교양필수",cr:2,code:"CUL0201",unit:100,org:"창의융합교육원(과학철학교육위원회)",row:6,label:"상상과학성찰",
+ sum:"과학을 상상력과 윤리·사회의 관점에서 돌아보기",kw:["과학과 문화","과학 윤리","융합적 사고"],
+ desc:"본 수업은 현대사회에 있어 과학에 대한 상상력과 성찰을 키우는 것을 목표로 한다. 과학은 학문이자 동시에 하나의 문화로, 상상력과의 융합은 미래에 대한 비전을 제안할 수 있다. 과학에 대한 성찰은 윤리학적, 사회학적, 정치적 문제들을 비판적으로 검토할 수 있도록 돕는다. 또한 융합적 사고의 훈련을 통해 자기전공 및 관심사와 연결지어 역량을 확장할 수 있다."},
+{id:"philo",name:"과학기술의철학적이해",y:1,s:2,cat:"교양필수",cr:3,code:"GEN4091",unit:100,org:"창의융합교육원(과학철학교육위원회)",row:5,label:"과학기술의\n철학적 이해"},
+
+/* ---------- 2학년 1학기 ---------- */
+{id:"em1",name:"공업수학1",y:2,s:1,cat:"전공기초",cr:3,code:"COE3051",unit:200,org:"공학교육혁신센터",row:2,label:"공업수학1",
+ sum:"미분방정식과 라플라스 변환",kw:["상미분방정식","선형미분방정식","급수해","라플라스 변환"],
+ desc:"공과 대학의 기초 과목인 미적분학을 기초로 하여 상미분방정식, 선형미분방정식, 미분방정식의 급수 및 급수해, 라플라스 변환을 체계적으로 배우고, 기초 개념 원리 및 법칙 등의 이해와 응용 능력을 배양하여 전공과목 이수에 기초가 되며 합리적이고 과학적인 사고로써 사물을 처리하는 수학적 소양을 키우는 데 있다."},
+{id:"prob",name:"확률통계론",y:2,s:1,cat:"전공기초",cr:3,code:"MAT2017",unit:200,org:"",row:8,label:"확률통계론",field:"원자로",
+ sum:"계측·신뢰성 과목의 바탕이 되는 확률과 통계",kw:["랜덤변수","확률분포","추정·검정","마르코프 체인","중심극한정리"],
+ desc:"본 강좌에서는 확률론, 분포론, 추정 및 검정론 등의 기초통계이론에 대한 지식을 습득하고, 통계기법에 대한 이해를 도모하도록 한다. 수업내용을 간략히 살펴보면 집합대수, 랜덤변수와 랜덤프로세스, 이산시간과 연속시간에서의 랜덤 변수들의 함수, 여러 가지 변환 기술, 버눌리·가우시안·포아송 랜덤 프로세스, 마르코프 체인, 중심 극한 정리 등의 내용에 대하여 강의가 이루어진다."},
+{id:"intro",name:"핵공학개론",y:2,s:1,cat:"전공핵심",cr:3,code:"NUE2007",unit:200,org:"",row:9,label:"핵공학개론",field:"원자로",
+ sum:"원자핵 구조부터 원자로 종류까지, 원자력공학의 큰 그림",kw:["핵 구조","방사성 붕괴","중성자 반응","핵분열","원자로 구조"],
+ desc:"본 과목은 원자력 및 방사선공학에 관련된 공학적 문제들을 해결하기 위하여 기본적으로 알아야 하는 개념과 이론들을 강의한다. 세부적으로는, 원자 및 핵의 구조, 질량과 에너지, 상대성이론, 에너지 여기와 방사성 붕괴, 방사능 붕괴 계산, 핵반응과 결합에너지, 핵모형 이론, 맥스웰리안 분포 특성, 중성자와 핵과의 반응, 중성자 반응 단면적, 중성자 산란 및 에너지 손실 역학, 핵분열과 에너지 생성, 핵연료 및 원자로의 구조, 발전용 원자로의 종류 및 특성 등에 대하여 강의한다."},
+{id:"nphys",name:"응용핵물리",y:2,s:1,cat:"전공핵심",cr:3,code:"NUE2008",unit:200,org:"",row:10,label:"응용핵물리",field:"원자로",
+ sum:"양자역학으로 들여다보는 핵물리의 기초",kw:["원자모형","방사성 붕괴","양자역학","원자 상호작용"],
+ desc:"본 과목은 원자력공학의 기본 원리인 핵물리에 대해 강의하는 과목으로, 원자모형, 방사성 붕괴, 상호작용 등 핵물리에 대한 기초 이론을 강의한다. 특히 원자 수준의 미시세계에서 일어나는 현상을 탐구하기 위한 근간이자 현대물리학의 시작인 양자역학에 대하여 다룬다. 또한 핵물리의 기초 이론과 실제 실험 현장에서 활용될 수 있는 일부 응용 문제를 다루며, 원자 상호작용의 메커니즘, 붕괴모델에 대해서 다룬다. 이에 본 강의를 수강하는 학생들은 원자력공학 이론의 기반을 다질 수 있다."},
+{id:"prog",name:"공학도를위한창의적프로그래밍",y:2,s:1,cat:"교양필수",cr:2,code:"GEN1100",unit:100,org:"창의융합교육원(소프트웨어교육위원회)",row:3,label:"공학도를 위한\n창의적프로그래밍",
+ sum:"최적화·확률·머신러닝 모델로 문제를 푸는 프로그래밍",kw:["최적화 모델","확률 모델","머신러닝 모델"],method:["코딩"],
+ desc:"본 교과목은 공학 비전공자들을 대상으로, 수강생들이 선수 과목인 \"창의적컴퓨팅\"에서 학습한 계산적 사고를 발전 및 심화시킬 수 있도록 하는 것을 목표로 한다. 이를 위해 컴퓨터 기반의 문제 해결 방법 중 대표적인 세 가지를 소개한다. 구체적으로 최적화 모델, 확률 모델, 머신러닝 모델의 세 가지 전략을 활용한 문제 해결 방법이 주요 주제로 포함된다. 수업을 통해 각 모델과 관련된 구체적인 문제가 제시되며, 수강생들은 학습한 문제 해결 전략을 적용하여 자신만의 해결 방법을 설계 및 구현해 봄으로써 컴퓨터를 통한 문제 해결 방법에 대해 심화된 지식과 설계 능력을 배양할 수 있도록 한다."},
+{id:"utopia",name:"Technology and AI: Utopia or Dystopia?",y:2,s:1,cat:"교양필수",cr:2,code:"CUL0205",unit:100,org:"창의융합교육원(대학영어교육위원회)",
+ sum:"기술과 AI가 사회에 미칠 영향을 토론과 팀 프로젝트로 탐구",kw:["기술의 사회적 영향","AI","토론"],method:["팀 프로젝트"],
+ desc:"기술과 인공지능(AI)의 발전이 일상생활과 미래 사회에 미치는 영향을 탐구한다. 강의와 토론을 통해 전공 분야와 연계하여 기술의 사회적 영향과 잠재적 이점 및 위험을 비판적으로 분석하고, 팀 프로젝트를 수행하며 미래 기술이 유토피아적 또는 디스토피아적 사회로 이어질 가능성을 고찰한다."},
+{id:"eng",name:"전문학술영어",y:2,s:1,cat:"교양필수",cr:3,code:"GEN6032",unit:100,org:"창의융합교육원(대학영어교육위원회)",row:4,label:"전문학술영어"},
+
+/* ---------- 2학년 2학기 ---------- */
+{id:"em2",name:"공업수학2",y:2,s:2,cat:"전공기초",cr:3,code:"COE3052",unit:200,org:"공학교육혁신센터",row:2,label:"공업수학2",
+ sum:"복소해석과 행렬",kw:["복소함수","코시 적분정리","급수","유수적분","행렬"],
+ desc:"복소함수, 복소해석함수, 초등복소함수, 등각사상, 일차분수변환, 복소선적분, Cauchy의 적분정리와 공식, 해석함수의 도함수, 멱급수, Taylor 급수, Laurent 급수, 유수적분, 이상적분의 계산, 행렬과 행렬식에 관한 내용을 체계적으로 배워 전공과목 이수를 도우며 수학적 소양과 과학적인 사고능력을 배양함에 있다."},
+{id:"detect",name:"방사선계측",y:2,s:2,cat:"전공핵심",cr:3,code:"NUE3004",unit:300,org:"",row:5,label:"방사선계측",field:"방사선",
+ sum:"방사선을 검출하는 원리와 원자력 분야의 주요 검출기",kw:["방사선 상호작용","계측 통계","기체·섬광·반도체 검출기","감마선 분광"],
+ desc:"본 과목은 원자력공학과 학부생을 위한 과목이며, 주로 방사선 검출 및 측정 기본원리에 대해 살펴보고 원자력분야에서 많이 사용되는 검출기를 공부한다. 공부하는 내용으로는 방사선원, 방사선 상호작용, 계측 통계, 기체 충전형 검출기(이온함, 비례계수, G-M 검출기), 섬광형 검출기, 감마선 측정, 에너지 분광학, 반도체 검출기, 중성자 검출기 등을 다룬다."},
+{id:"dose",name:"방사선량과생물학적영향",y:2,s:2,cat:"전공핵심",cr:3,code:"NUE3038",unit:300,org:"",row:6,label:"방사선량과\n생물학적 영향",field:"방사선",
+ sum:"방사선량의 정의와 인체 영향, 방사선 방호 원칙",kw:["흡수·등가·유효 선량","선량-반응 관계","인체 영향","방사선 방호"],
+ desc:"방사선의 피폭과 그로 인한 위해를 이해하기 위해 방사선량의 의미와 정의에 대해 공부한다. ICRU가 정의한 흡수 선량, 등가 선량, 선량 당량, 유효 선량, 예탁 선량 등 방사선량에 대해 이해한다. 또한 방사선 피폭으로 생명체 내에서 일어나는 물리적, 화학적, 생화학적, 생물학적 과정과 선량-반응 관계를 이해하고 궁극적으로 인체에 미치는 영향에 대해 논의한다. 그리고 방사선 방호 원칙에 대해 이해한다."},
+{id:"numer",name:"수치해석",y:2,s:2,cat:"전공핵심",cr:3,code:"MAT3008",unit:300,org:"",row:7,label:"수치해석",
+ sum:"식으로 풀 수 없는 문제를 푸는 수치해석 알고리즘",kw:["수치 알고리즘","프로그래밍 과제"],method:["코딩"],
+ desc:"원자력공학 분야에는 해석적으로 구하지 못하는 많은 문제들이 있다. 본 과목에서는 해석적으로 해를 구하지 못할 경우 사용할 수 있는 수치해석 알고리즘들에 대하여 공부한다. 알고리즘의 원리를 습득한 후 다양한 프로그래밍 과제를 통하여 습득한 알고리즘을 확실히 이해하도록 한다."},
+{id:"ml",name:"인공지능과기계학습",y:2,s:2,cat:"교양필수",cr:2,code:"CUL1138",unit:100,org:"창의융합교육원(소프트웨어교육위원회)",row:3,label:"인공지능과\n기계학습",
+ sum:"신경망으로 이해하는 기계학습 입문, 코딩 없이도 가능",kw:["신경망","기계학습","AI 활용"],
+ desc:"전공을 불문하고 간단한 사칙연산만 할 수 있다면 누구나 흥미롭게 접근하고 이해할 수 있으며, 기계학습의 기초가 되는 신경망의 이해를 통해 학생들이 인공지능이라는 새로운 분야에 대한 진입을 쉽게 하도록 한다. 프로그래밍 능력이 요구되지 않도록 각 분야의 인공지능 인재의 양성과 현실적인 활용을 할 수 있는 인공지능의 입문과 활용을 하도록 구성되었다."},
+{id:"love2",name:"사랑의실천2(스마트커뮤니케이션)",y:2,s:2,cat:"교양필수",cr:2,code:"SYH0002",unit:100,org:"리더십센터(행정부서대학)",row:0,label:"사랑의 실천2\n(스마트커뮤니케이션)",
+ sum:"2학년 대상 온라인 교양필수, 졸업하려면 꼭 이수",kw:["온라인","다양성","졸업 필수"],method:["온라인"],
+ desc:"사랑의실천2(스마트커뮤니케이션)는 열린 마음과 개방적 사고를 함양하고, 다양성을 이해하며, 글로벌 경쟁력을 갖춘 한양인을 양성합니다. 한양대학교 2학년 학생을 대상으로 온라인으로 진행되는 교양필수 과목으로, 졸업을 위하여 필수적으로 이수해야 합니다."},
+{id:"story",name:"스토리텔링의설계와전략",y:2,s:2,cat:"교양필수",cr:2,code:"CUL0208",unit:100,org:"창의융합교육원(교양국어교육위원회)"},
+
+/* ---------- 3학년 1학기 ---------- */
+{id:"detlab",name:"방사선계측응용실습",y:3,s:1,cat:"전공심화",cr:3,code:"NUE3040",unit:300,org:"",row:5,label:"방사선계측\n응용실습",field:"방사선",
+ sum:"검출기로 방사능·에너지·선량을 직접 측정하는 실습",kw:["방사선 검출기","계측 시스템","몬테칼로 전산모사"],method:["실습"],
+ desc:"이 과목은 방사선계측 과목에서 이론적으로 학습한 내용을 실습을 통해 체득할 수 있는 과정이다. 여러 종류 방사선 검출기와 계측 시스템을 이용하여 방사능, 방사선 에너지, 방사선량을 실측하는 업무를 실습한다. 또한 방사선계측 분야에 있어 몬테칼로 전산모사 코드의 역할 및 활용 방법을 이해한다."},
+{id:"fusion1",name:"핵융합플라즈마입문",y:3,s:1,cat:"전공심화",cr:3,code:"NUE3065",unit:300,org:"",row:7,label:"핵융합 플라즈마\n입문",field:"핵융합",
+ sum:"토카막을 중심으로 배우는 핵융합에너지의 기초",kw:["핵융합에너지","토카막","플라즈마","자기밀폐"],
+ desc:"이 과목은 핵융합에너지를 생산하고 이용하기 위한 기초지식을 배운다. 핵융합에너지가 지닌 장단점과 특성에 대해 알아보고, 상용화를 위한 방법과 조건에 대해 공부한다. 현재 상용화에 가장 가까운 수소를 이용한 자기밀폐형 핵융합로인 토카막의 기본 지식을 습득한다. 핵융합 시스템해석을 위해 관련된 다양한 학문영역(플라즈마학, 전자기학, 유체역학 등)의 물리적/공학적 지식을 학부수준에서 습득한다."},
+{id:"reactor",name:"원자로이론",y:3,s:1,cat:"전공핵심",cr:3,code:"NUE3037",unit:300,org:"",row:9,label:"원자로이론",field:"원자로",
+ sum:"핵분열 연쇄반응과 중성자 거동을 다루는 원자로 이론",kw:["임계·증배","단면적과 중성자속","반응도","중성자 수송·확산"],
+ desc:"본 교과목은 원자로의 성립과 운전을 지배하는 핵심 물리인 중성자–원자핵 핵반응과 핵분열 연쇄반응, 그리고 중성자 거동 등을 이론적으로 다룬다. 임계 및 증배 특성, 단면적과 중성자속, 반응률과 반응도 등의 기본 개념을 학습하며, 이를 해석하기 위한 중성자 수송/확산 모델의 기초를 익힌다. 또한 필요 시 기초 동특성 및 연소 등 관련 주제를 개요 수준에서 다룬다. 이를 통해 원자로의 성립·제어·해석에 필요한 기본 이론 체계를 습득하는 것을 목표로 한다."},
+{id:"thermo",name:"응용열역학",y:3,s:1,cat:"전공핵심",cr:3,code:"CHE3014",unit:300,org:"",row:10,label:"응용열역학",field:"원자로",
+ sum:"랭킨 사이클로 보는 발전소 열역학",kw:["열역학 제1·2법칙","랭킨 사이클","엑서지","제어체적 해석"],
+ desc:"본 교과목은 열역학의 기본 개념(계/상태/성질)으로부터 출발하여, 제1법칙(에너지 보존)과 제2법칙(엔트로피 및 비가역성)을 통해 실제 공학 시스템을 해석하는 능력을 기른다. 특히 원자력공학에서 핵심이 되는 증기동력 사이클(Rankine) 기반 발전 시스템, 열효율·손실·가용에너지(Exergy) 관점의 성능 평가를 강조한다. 최종적으로 학생은 열역학 관계식과 물성 평가를 기반으로, 제어체적(control volume) 시스템(터빈·펌프·노즐·열교환기·응축기 등)을 체계적으로 모델링하고 설계 판단을 수행할 수 있다."},
+{id:"heat",name:"운동량및열전달",y:3,s:1,cat:"전공핵심",cr:3,code:"NUE3061",unit:300,org:"",row:11,label:"운동량 및\n열전달",field:"원자로",
+ sum:"보존법칙과 전도·대류·복사 열전달의 기본",kw:["질량·운동량·에너지 보존","전도","대류","복사"],
+ desc:"질량, 운동량 및 에너지 보존법칙과 전도, 대류, 복사의 열전달 기본메커니즘에 대하여 강의하며 열 및 물질 전달에 필요한 기본적인 지식습득을 목표로 한다."},
+{id:"techno",name:"테크노경영학(스타트업종합설계)",y:3,s:1,cat:"교양필수",cr:3,code:"GEN5026",unit:100,org:"공학교육혁신센터",row:2,label:"테크노경영학",
+ sum:"창업 시뮬레이션으로 배우는 기술과 경영",kw:["창업 시뮬레이션","기업가 정신","기술경영"],method:["팀 프로젝트"],
+ desc:"테크노경영학은 대학이 전략적으로 추구하는 뉴밀레니엄의 테크노리더를 양성하기 위한 실천전략과목이다. 창업시뮬레이션을 통해 창업가 정신을 배양하고, 기술과 경영을 이해하는 융합형 인재로서 필요한 역량을 훈련시킨다."},
+{id:"hyup1",name:"원자력공학HY-UP(실용연구실습)1",y:3,s:1,cat:"전공심화",cr:1,code:"HYP1001",unit:400,org:"",row:3,label:"HY-UP\n(실용연구실습)1",
+ notes:["이수체계도에는 '실용공학연구1'로 표기되어 있어요."]},
+{id:"sigproc",name:"핵계측신호처리",y:3,s:1,cat:"전공심화",cr:3,code:"NUE2057",unit:300,org:""},
+
+/* ---------- 3학년 2학기 ---------- */
+{id:"rel",name:"신뢰성공학",y:3,s:2,cat:"전공핵심",cr:3,code:"INE4056",unit:300,org:"",row:8,label:"신뢰성공학",field:"원자로",
+ sum:"시스템의 신뢰도를 분석하고 안전성을 평가하는 방법",kw:["신뢰도","품질관리","자료분석","유지보수 시스템","안전성 평가"],
+ desc:"시스템의 신뢰도 분석을 위한 이론 및 적용분야가 소개된다. 신뢰도의 개념, 확률과 통계, 임의변수의 변환, 품질관리, 자료분석 기법, 물리모델, 다중시스템과 유지보수시스템의 신뢰도 분석 및 시스템의 안전성을 평가하는 다양한 방법론이 강의된다."},
+{id:"mat",name:"응용재료공학",y:3,s:2,cat:"전공핵심",cr:3,code:"NUE2055",unit:300,org:"",row:10,label:"응용재료공학",field:"원자로",
+ sum:"핵연료·구조재료의 성질과 중성자 조사에 따른 재료 열화",kw:["핵연료 물질","지르코늄·스테인리스강","증기발생기 재료","조사 손상"],
+ desc:"공학적으로 이용되는 각종 재료들의 물성에 관한 전반적인 이해를 증진시키고, 금속우라늄, 세라믹우라늄, 플루토늄 등의 핵연료 물질과 지르코늄, 스테인리스강 등 구조재료, 핵연료 및 증기발생기 재료의 기능과 성능, 원자로의 안전에 영향을 미치는 원자로 내 중성자 조사환경에서의 재료물성 변화 및 성능 열화 등에 대한 기초지식을 습득한다.",
+ notes:["설명본에는 수업 운영 방식(온라인 강의, 시험 방식)이 적혀 있었어요. 학기마다 달라질 수 있으니 수강신청 때 강의계획서를 확인하세요."]},
+{id:"th",name:"원자로열수력학",y:3,s:2,cat:"전공심화",cr:3,code:"NUE4014",unit:300,org:"",row:11,label:"원자로 열수력학",field:"원자로",
+ sum:"노심의 열 발생과 열전달로 배우는 원자로 열설계의 기초",kw:["붕괴열","노심 열전달","강제대류","안전·제어 계통"],
+ desc:"원자력발전소의 안전·보호·감시·제어 시스템을 이해하고, 다차원 및 비정상 열전도와 대류 열전달의 기본 원리와 수치해석 방법을 학습한다. 또한 핵분열 및 붕괴열 발생, 핵연료와 노심 내 열전달, 강제대류에 의한 열수송을 다루며, 열전달과 유체유동 원리를 바탕으로 원자로 노심 및 시스템의 열적 설계 기초를 익힌다."},
+{id:"smr",name:"소형모듈원자로안전해석",y:3,s:2,cat:"전공심화",cr:3,code:"NUE4067",unit:300,org:"",row:12,label:"소형모듈원자로\n안전해석",field:"원자로",
+ sum:"SMR 사고 시나리오를 Python 계통해석 코드로 직접 분석",kw:["SMR 설계·안전계통","계통해석 코드","Python","IC-PBL"],method:["IC-PBL","코딩","팀 프로젝트"],
+ desc:"IC-PBL 기반으로 다양한 소형모듈원자로(SMR)의 설계 특성과 안전계통, 원자로 계통해석 코드의 기본 원리와 절차를 학습한다. 강의 전반부에는 수냉각 및 비수냉각 SMR의 주요 설계 개념과 안전계통, 사고 시 열수력 거동, 계통해석 코드 적용 사례를 다룬다. 중간고사 이후에는 팀별로 SMR 개념과 사고 시나리오를 선정하고, Python 기반 바이브 코딩을 활용해 제어체적, 질량·에너지 보존식, 열전달 및 압력강하 모델을 포함한 간이 원자로 계통해석 코드를 개발한다. 정상상태 및 과도상태 계산 결과를 검증하고, 이를 바탕으로 안전성을 평가하며 설계 개선안을 제안한다."},
+{id:"chemn",name:"원자력화학",y:3,s:2,cat:"전공심화",cr:3,code:"NUE3066",unit:300,org:"",row:13,label:"원자력화학",field:"원자로",
+ sum:"실험으로 방사능 오염 문제를 해결하는 IC-PBL",kw:["방사능 오염","실험","팀 보고서"],method:["IC-PBL","실험","팀 프로젝트"],
+ desc:"실험을 통해 방사능 오염 문제를 해결합니다 (IC-PBL). 학기말 팀별로 실험 보고서 제출이 있습니다.",
+ notes:["이수체계도 원본에는 3학년 1학기 칸에 그려져 있지만, 학과 홈페이지 교육과정 기준 3학년 2학기 과목이에요."]},
+{id:"love3",name:"사랑의실천3(기업가정신)",y:3,s:2,cat:"교양필수",cr:2,code:"SYH0003",unit:100,org:"리더십센터(행정부서대학)",row:0,label:"사랑의 실천3\n(기업가정신)",
+ sum:"3학년 대상 온라인 교양필수, 졸업하려면 꼭 이수",kw:["온라인","기업가정신","졸업 필수"],method:["온라인"],
+ desc:"사랑의실천3(기업가정신)은 사회와 기업이 요구하는 기본적인 역량을 확립하고, 융복합적 사고를 바탕으로 통섭형 인재로 성장하는 한양인을 양성합니다. 한양대학교 3학년 학생을 대상으로 온라인으로 진행되는 교양필수 과목으로, 졸업을 위하여 필수적으로 이수해야 합니다."},
+{id:"career2",name:"커리어개발Ⅱ:취.창업진로포트폴리오",y:3,s:2,cat:"교양필수",cr:1,code:"GEN5100",unit:100,org:"",row:1,label:"커리어개발2",
+ sum:"대학생활을 점검하고 진로 실천 계획을 세우는 과목",kw:["진로 탐색","직무역량 분석","실천 계획"],
+ desc:"본 과목은 대학 3학년 2학기를 맞이하는 학생들이 지난 대학생활에 대한 중간점검을 하며 다양한 지식과 계획을 바탕으로 자신의 진로를 깊이 있게 탐구하는 과정이다. 본인이 선택한 진로에 필요한 직무능력을 파악하고 본인의 역량을 분석하여 구체적인 실천계획을 수립하여 진로 준비의 방향성을 계획할 수 있도록 한다."},
+{id:"hyup2",name:"원자력공학HY-UP(실용연구실습)2",y:3,s:2,cat:"전공심화",cr:1,code:"HYP2014",unit:400,org:"",row:3,label:"HY-UP\n(실용연구실습)2",
+ notes:["이수체계도에는 '실용공학연구2'로 표기되어 있어요."]},
+{id:"rphys",name:"원자로물리",y:3,s:2,cat:"전공핵심",cr:3,code:"NUE4037",unit:300,org:""},
+
+/* ---------- 4학년 1학기 ---------- */
+{id:"med",name:"의료방사선응용공학",y:4,s:1,cat:"전공심화",cr:3,code:"NUE3033",unit:400,org:"",row:6,label:"의료방사선\n응용공학",field:"방사선",
+ sum:"방사선 치료의 원리와 장비, 의학물리사의 역할",kw:["방사선 치료","의학물리","임상 적용","PBL"],method:["팀 프로젝트"],
+ desc:"원자력 에너지가 널리 응용되는 분야가 바로 의학이다. 방사성 동위 원소 및 방사선 발생장치에서 발생하는 방사선의 원리에 대한 이해를 바탕으로 한 방사선의 의학적 응용을 소개한다. 이 과목에서는 특히 방사선 치료의 기본 원리 및 기술, 장비 등에 대해 습득하며, 의학물리를 이해하고 의학물리사의 역할을 이해한다. 또한 팀프로젝트를 PBL 방식으로 진행하여 관련 최신기술 및 임상적용에 대해 탐구한다."},
+{id:"rmat",name:"원자로재료공학",y:4,s:1,cat:"전공심화",cr:3,code:"NUE3025",unit:400,org:"",row:10,label:"원자로 재료공학",field:"원자로",
+ sum:"원자로 재료의 설계·제조와 중성자 조사 환경에서의 열화",kw:["우라늄 화합물","지르코늄 합금","증기발생기 재료","성능 열화"],
+ desc:"주요 원자로재료(우라늄화합물, 지르코늄합금, 증기발생기재료 등)의 설계, 제조와 가공, 원자로 내 중성자 조사환경에서의 성능열화, 고성능 재료의 개발연구 등 실제적인 원자로재료의 문제에 대해 학습하고 연구수행능력의 기초를 확립합니다."},
+{id:"thlab",name:"응용열수력실험",y:4,s:1,cat:"전공심화",cr:3,code:"NUE4059",unit:400,org:"",row:11,label:"응용열수력 실험",field:"원자로",
+ sum:"원자로의 열수력 현상을 실험실에서 재현해 보는 실험 수업",kw:["압력강하·열전달","핵비등(ONB)","임계열유속","유동 가시화"],method:["실험"],
+ desc:"원자로 발전계통에서 발생하는 다양한 열수력 현상을 실험실 수준에서 모사하여 현장감을 높일 수 있는 실험위주의 교육을 제공한다. 강제대류 압력강하 및 열전달 실험, 핵비등생성(ONB) 실험, 임계열유속 및 핵비등 열전달계수 측정실험 및 다양한 열역학적 조건에서의 열유체 성질의 실험적 측정을 교육한다. 또한 서울대 원자핵공학과, 경희대 원자력공학과의 유사실험교육을 이수하는 융합열수력실험실을 운영하여 타교의 실험주제인 수조비등 상변화 열전달 가시화, 단상 및 다상유동 가시화 실험을 구현하여 졸업 이후 원자력 관련 산업 및 연구 관련기관에서의 현장 적응력을 높여 고도화된 전문인력 양성을 목표로 한다."},
+{id:"cdesign",name:"원자력공학종합설계",y:4,s:1,cat:"전공심화",cr:3,code:"NUE4062",unit:400,org:"",row:4,label:"원자력공학\n종합설계",
+ sum:"4학년이 팀을 꾸려 원자력공학 문제를 직접 기획하고 해결하는 종합설계",kw:["종합설계","팀 프로젝트","발표"],method:["팀 프로젝트"],
+ profs:[
+  {name:"김찬형 교수",text:"원자력공학을 전공한 4학년 학생들을 대상으로 일방적인 강의 중심의 수업에서 벗어나 방사선을 이용한 응용기술과 관련된 주제에 대하여 주체적으로 조사 및 분석하고 문제점 해결을 위한 종합설계를 수행한다. 또한 이러한 과정 속에 습득한 지식들을 발표함으로써 실무적인 발표기술을 익히고 더 나아가 본인들의 결과물에 대한 홍보 능력을 함양한다. 전공 전문 지식을 바탕으로 사회가 필요로 하는 과제를 학생 스스로 기획 및 해결함으로써 창의력, 실무능력, 팀워크, 리더십 배양을 목적으로 하는 교과목임."},
+  {name:"김성중 교수",text:"원자로 열수력 계통에서는 안전과 관련된 다양한 현상이 발생함. 이를 위해 다양한 실험에 기반한 지식과 데이터를 바탕으로 시스템을 종합적으로 분석할 수 있는 코드가 개발되었음. 본 과목에서는 실제 원자력 안전 해석을 위해 사용되는 안전해석 및 중대사고 해석 코드를 활용하여 특정 사고 시나리오를 바탕으로 코드 입력을 개발하고 그 결과를 분석할 수 있는 창의적 설계를 진행함."},
+  {name:"이정표 교수",text:"이 수업은 종합설계 수업으로 4학년 학생이 지난 대학 학부 수업과정에서 배웠던 원자력 공학 지식을 기반으로 창의적으로 문제를 해결해 보고 공학설계를 해 보는 수업이다. 소규모 팀을 꾸려서 몇 가지 공학적 이슈를 탐구해 보고 해결책을 제시해 본다."}]},
+{id:"love4",name:"사랑의실천4(미래실용인재)",y:4,s:1,cat:"교양필수",cr:2,code:"SYH0004",unit:100,org:"리더십센터(행정부서대학)",row:0,label:"사랑의 실천4\n(미래실용인재)",
+ sum:"4학년 대상 온라인 교양 과목 (졸업 필수이수 과목은 아님)",kw:["온라인","통섭형 인재"],method:["온라인"],
+ desc:"사랑의실천4(미래실용인재)는 사회와 기업이 요구하는 기본적인 역량을 확립하고, 융복합적 사고를 바탕으로 통섭형 인재로 성장하는 한양인을 양성합니다. 한양대학교 4학년 학생을 대상으로 온라인으로 진행되는 교양필수 과목(필수이수 과목 아님)입니다."},
+{id:"hyup3",name:"원자력공학HY-UP(실용연구실습)3",y:4,s:1,cat:"전공심화",cr:1,code:"HYP3014",unit:400,org:"",row:3,label:"HY-UP\n(실용연구실습)3",
+ notes:["이수체계도에는 '실용공학연구3'으로 표기되어 있어요."]},
+
+/* ---------- 4학년 2학기 ---------- */
+{id:"devdesign",name:"방사선장치설계",y:4,s:2,cat:"전공심화",cr:3,code:"NUE4054",unit:400,org:"",row:5,label:"방사선 장치설계",field:"방사선",
+ sum:"산업 현장의 방사선 장치를 전산모사로 설계하는 IC-PBL",kw:["전산모사","방사선 계측기·선원","방사선안전규제","IC-PBL"],method:["IC-PBL"],
+ desc:"본 교과목은 방사선 관련 산업 현장에서 실제 사용되고 있는 방사선 장치에 대해 학생들이 전산모사 프로그램을 통해 설계를 진행하는 강의로, 원자력, 방사선 분야를 포함한 전반적 산업분야에서 활용되는 방사선 계측기 및 방사선원 등을 이용한 방사선장치의 설계 및 응용 방법 전반에 대해 학습할 수 있으며, 특히 방사선장치설계에 있어 가장 중요한 방사선안전규제 및 관련 산업계에 대한 이해를 향상할 수 있는 강의이다. 산업 현장의 needs와 연계된 주제를 중심으로 예상되는 문제를 해결하는 IC-PBL 교과목으로 운영된다."},
+{id:"fusion2",name:"핵융합발전소설계",y:4,s:2,cat:"전공심화",cr:3,code:"NUE4064",unit:400,org:"",row:7,label:"핵융합\n발전소설계",field:"핵융합",
+ sum:"핵융합발전소의 각 부분을 설계하고 하나의 시스템으로 통합",kw:["자기유체역학","가열·전류생성","블랑켓·디버터","삼중수소 생산"],method:["팀 프로젝트"],
+ desc:"이 과목은 핵융합발전소를 만들기 위한 기초지식을 배우고 이 지식을 바탕으로 발전소의 여러 파트들을 설계해본다. 발전시스템을 설계하기 위한 기초지식은 물리적 지식과 공학적 지식으로 나눌 수 있다. 물리적 지식으로 자기유체역학, 수송, 가열 및 전류생성을 배우고 각 요소에 대한 예제를 통해 설계실습을 해본다. 공학적 지식으로는 코일, 블랑켓, 디버터, 재료, 삼중수소생산 등을 배우고 공학적 제한요소가 설계에 미치는 영향을 예제를 통해 실습해본다. 마지막으로 각 요소 설계를 통합해서 시스템 설계를 해보고, 설계에 대한 학습결과를 조별로 발표한다."},
+{id:"fuel",name:"핵연료주기공학",y:4,s:2,cat:"전공심화",cr:3,code:"NUE4068",unit:400,org:"",row:11,label:"핵연료주기공학",field:"원자로",
+ sum:"우라늄 채굴부터 사용후핵연료 처분까지, 핵연료의 전 과정",kw:["채굴·변환·농축","연료 제조","사용후핵연료","재처리·폐기물"],
+ desc:"핵연료주기 공정은 원자력발전에서 핵연료가 생산·사용·처분되는 전 과정을 말한다. 이는 자연에서 우라늄 및 기타 연료 물질을 추출하고, 핵물질을 연료에 적합한 형태로 변환하고, 적합한 형태의 연료를 제조하는 선행 핵연료주기 공정과, 발전을 위해 원자력 발전소에서 해당 연료를 사용한 후의 사용후핵연료의 저장, 처리, 처분을 포함한 후행 핵연료주기 공정으로 나눌 수 있다. 핵연료주기 공정 및 기술은 원자력 발전을 위한 필요한 연료를 제공하고, 제조된 핵연료를 안전하고 효율적으로 활용하고, 방사성폐기물 처리를 포함하여 핵물질의 안전하고 확실한 관리를 보장하는 것에 필수적이다. 본 수업에서는 핵연료주기에 포함된 일련의 공정들을 따라가며 핵연료주기 기술에 대한 심도 있는 이해를 제공한다. 이 과정은 우라늄 채굴, 변환, 농축, 연료 제조, 원자로 내에서의 핵연료 거동, 사용후핵연료 저장, 재처리 및 폐기물 처리와 같은 주제를 다룬다."},
+{id:"safety",name:"안전공학기초및원자력안전법",y:4,s:2,cat:"전공심화",cr:3,code:"NUE4060",unit:400,org:"",row:9,label:"안전공학기초 및\n원자력안전법",field:"원자로"},
+{id:"hyup4",name:"원자력공학HY-UP(실용연구실습)4",y:4,s:2,cat:"전공심화",cr:1,code:"HYP4012",unit:400,org:"",row:3,label:"HY-UP\n(실용연구실습)4",
+ notes:["이수체계도에는 '실용공학연구4'로 표기되어 있어요."]},
+{id:"corr",name:"원자력재료부식및전기화학",y:4,s:2,cat:"전공심화",cr:3,code:"NUE4065",unit:400,org:""},
+{id:"pra",name:"확률론적리스크평가",y:4,s:2,cat:"전공심화",cr:3,code:"NUE4066",unit:400,org:""},
+
+/* ---------- 4학년 전학기 ---------- */
+{id:"capstone",name:"원자력공학캡스톤PBL",y:4,s:0,cat:"전공심화",cr:3,code:"PBL4024",unit:400,org:"",row:9,mapS:1,label:"원자력공학\n캡스톤PBL",field:"원자로",
+ sum:"방사선 차폐 시스템을 직접 설계하는 개인 텀 프로젝트",kw:["방사선 차폐 설계","몬테칼로 방법","텀 프로젝트","발표"],method:["IC-PBL"],
+ desc:"방사선 차폐설계에 필요한 기본지식을 습득함으로써 원자로 계통을 포함한 다양한 형태의 방사선 발생시설의 방사선 선원을 효율적으로 차폐할 수 있도록 차폐시스템을 설계하는 능력을 획득할 수 있게 함. 학기동안 강의한 내용을 토대로 개인별 Term Project(방사선차폐 설계)를 수행하고 발표평가를 하고 보고서를 제출함.",
+ notes:["이수체계도에는 'CAPSTON DESIGN'으로 4학년 1학기 칸에 표시되어 있어요.","설명은 '차폐해석이론및몬테칼로방법응용연구' 주제 기준이에요."]},
+{id:"urop",name:"원자력공학HY-UROP(실용연구심화)",y:4,s:0,cat:"전공심화",cr:3,code:"HYR0003",unit:400,org:""}
+];
+
+/* 선수 관계: 2026 이수체계도 기준. t: "or" = 선수과목 대신 교강사 동의(이메일)로도 수강 가능 */
+const EDGES = [
+ ["love1","love2"],["love2","love3"],["love3","love4"],["career1","career2"],
+ ["calc1","calc2"],["chem1","chem2"],["phy1","phy2"],["em1","em2"],
+ ["hyup1","hyup2"],["hyup2","hyup3"],["hyup3","hyup4"],
+ ["detect","detlab"],["detlab","devdesign"],["dose","med"],["fusion1","fusion2"],
+ ["prob","rel"],["rel","safety"],["intro","reactor"],["nphys","reactor"],["reactor","capstone"],
+ ["thermo","mat","or"],["mat","rmat"],["heat","th"],["th","thlab"],
+ ["comp","prog"]
+];
+
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const CAT={"교양필수":"gy","전공기초":"gc","전공핵심":"mc","전공심화":"md"};
+const CATS=Object.keys(CAT);
+const FIELD={"방사선":"방사선공학분야","핵융합":"핵융합공학분야","원자로":"원자로공학분야"};
+const byId=Object.fromEntries(COURSES.map(c=>[c.id,c]));
+const pre={},post={};
+for(const [a,b,t] of EDGES){(post[a]=post[a]||[]).push({id:b,t});(pre[b]=pre[b]||[]).push({id:a,t})}
+const SEMS=[];for(let y=1;y<=4;y++)for(let s=1;s<=2;s++)SEMS.push(y+"-"+s);
+const semName=c=>c.s===0?c.y+"학년 1·2학기 (전학기)":c.y+"학년 "+c.s+"학기";
+const semShort=c=>c.s===0?c.y+"-전학기":c.y+"-"+c.s;
+const ICO={back:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',down:'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>'};
+
+/* ---------- state ---------- */
+let view="map",sem="all",selId=null,catOn=new Set(CATS);
+
+/* ---------- map geometry ---------- */
+const BW=152,BH=48,CG=22,YG=20,PL=24,PT=24,RG=16,STRIP=26;
+const col=c=>(c.y-1)*2+((c.mapS||c.s)-1);
+const colX=i=>PL+i*(BW+CG)+Math.floor(i/2)*YG;
+const rowY=r=>PT+64+r*(BH+RG)+STRIP*((r>=5)+(r>=7)+(r>=8));
+const ROWS=14,W=colX(7)+BW+PL,H=rowY(ROWS-1)+BH+PT;
+const inMap=COURSES.filter(c=>c.row!=null);
+for(const c of inMap){c.x=colX(col(c));c.yy=rowY(c.row)}
+const BANDS=[{f:"방사선",r0:5,r1:6,c0:2},{f:"핵융합",r0:7,r1:7,c0:4},{f:"원자로",r0:8,r1:13,c0:2}];
+function edgePath(a,b){
+  const x1=a.x+BW,y1=a.yy+BH/2,x2=b.x,y2=b.yy+BH/2;
+  if(a.row===b.row)return`M${x1} ${y1}H${x2-2}`;
+  const ca=col(a),cb=col(b);
+  const gx1=(x1+colX(ca+1))/2,gx2=(colX(cb-1)+BW+x2)/2;
+  const yg=b.row<a.row?(b.yy+BH+rowY(b.row+1))/2:(rowY(b.row-1)+BH+b.yy)/2;
+  if(Math.abs(gx1-gx2)<1)return`M${x1} ${y1}H${gx1}V${y2}H${x2-2}`;
+  return`M${x1} ${y1}H${gx1}V${yg}H${gx2}V${y2}H${x2-2}`;
+}
+function drawMap(){
+  let s="";
+  for(let y=0;y<4;y++){
+    const x=colX(y*2),w=colX(y*2+1)+BW-x;
+    s+=`<rect class="yh" x="${x}" y="${PT}" width="${w}" height="30" rx="6"/><text class="yt" x="${x+w/2}" y="${PT+20}" text-anchor="middle">${y+1}학년</text>`;
+    s+=`<text class="st" x="${colX(y*2)+BW/2}" y="${PT+50}" text-anchor="middle">1학기</text><text class="st" x="${colX(y*2+1)+BW/2}" y="${PT+50}" text-anchor="middle">2학기</text>`;
+    if(y>0){const sx=colX(y*2)-CG/2-YG/2;s+=`<line class="ysep" x1="${sx}" y1="${PT}" x2="${sx}" y2="${H-PT/2}"/>`}
+  }
+  for(const b of BANDS){
+    const x=colX(b.c0)-8,y=rowY(b.r0)-8,w=colX(7)+BW+8-x,h=rowY(b.r1)+BH+8-y,lw=FIELD[b.f].length*12+24;
+    s+=`<rect class="bandr" x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/><rect class="bandt" x="${x}" y="${y-20}" width="${lw}" height="24" rx="6"/><text class="bandl" x="${x+12}" y="${y-3}">${FIELD[b.f]}</text>`;
+  }
+  EDGES.forEach(([a,b,t],i)=>{s+=`<path class="edge${t==="check"||t==="desc"?" dash":""}" data-i="${i}" d="${edgePath(byId[a],byId[b])}" marker-end="url(#arN)"/>`});
+  for(const c of inMap){
+    const L=c.label.split("\n"),ty=c.yy+BH/2-(L.length-1)*8+4.5;
+    s+=`<g class="node ${CAT[c.cat]}" data-id="${esc(c.id)}" tabindex="0" role="button" aria-label="${esc(c.name)}, ${semName(c)}"><rect x="${c.x}" y="${c.yy}" width="${BW}" height="${BH}" rx="6"/><text x="${c.x+BW/2}" text-anchor="middle">${L.map((l,i)=>`<tspan x="${c.x+BW/2}" y="${ty+i*16}">${esc(l)}</tspan>`).join("")}</text></g>`;
+  }
+  $("#vp").innerHTML=s;
+}
+function chain(id,dir){const out=new Set(),st=[id];while(st.length){const n=st.pop();for(const e of (dir?post:pre)[n]||[])if(!out.has(e.id)){out.add(e.id);st.push(e.id)}}return out}
+function markMap(){
+  const nodes=document.querySelectorAll(".node"),edges=document.querySelectorAll(".edge");
+  if(!selId||!byId[selId]||byId[selId].row==null){
+    nodes.forEach(n=>n.classList.remove("dim","sel","rel"));
+    edges.forEach(e=>{e.classList.remove("dim","hl");e.setAttribute("marker-end","url(#arN)")});return}
+  const up=chain(selId,0),dn=chain(selId,1),rel=new Set([...up,...dn,selId]);
+  nodes.forEach(n=>{const id=n.dataset.id;n.classList.toggle("sel",id===selId);n.classList.toggle("rel",id!==selId&&rel.has(id));n.classList.toggle("dim",!rel.has(id))});
+  edges.forEach(e=>{const [a,b]=EDGES[e.dataset.i];const on=(up.has(a)||a===selId)&&(up.has(b)||b===selId)||(dn.has(b)&&(dn.has(a)||a===selId));e.classList.toggle("hl",on);e.classList.toggle("dim",!on);e.setAttribute("marker-end",on?"url(#arH)":"url(#arN)")});
+}
+
+/* ---------- pan & zoom ---------- */
+const box=$("#mapBox"),vp=$("#vp");
+let T={k:1,x:0,y:0},minK=.2,maxK=3,auto=true,last={w:0,h:0};
+function visH(){const h=box.clientHeight,p=$("#panel");if(innerWidth>=960||p.hidden)return h;const t=p.getBoundingClientRect().top-box.getBoundingClientRect().top;return Math.max(80,Math.min(h,t))}
+const apply=()=>vp.setAttribute("transform",`translate(${T.x} ${T.y}) scale(${T.k})`);
+function fit(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;const pad=w<600?10:28,top=w<600?78:52;const k=Math.min((w-pad*2)/W,(h-top-pad)/H);minK=k*.8;
+  if(w<600){const yw=colX(1)+BW-colX(0)+24,k2=Math.min(1.1,(w-8)/yw);T={k:k2,x:12-colX(0)*k2+4,y:top-PT*k2}}else T={k,x:(w-W*k)/2,y:top+(h-top-pad-H*k)/2};apply();auto=true}
+function zoomAt(f,cx,cy){const nk=Math.max(minK,Math.min(maxK,T.k*f)),r=nk/T.k;T.x=cx-(cx-T.x)*r;T.y=cy-(cy-T.y)*r;T.k=nk;apply();auto=false}
+function centerOn(id){
+  const c=byId[id];if(!c||c.row==null)return;
+  const w=box.clientWidth,h=box.clientHeight,k=Math.max(T.k,Math.min(1.1,maxK));
+  const vh=visH();
+  T.k=k;T.x=w/2-(c.x+BW/2)*k;T.y=vh/2-(c.yy+BH/2)*k;apply();auto=false;
+}
+new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;if(!last.w){last={w,h};if(auto)fit();return}if(auto)fit();else{T.x+=(w-last.w)/2;T.y+=(h-last.h)/2;apply()}last={w,h}}).observe(box);
+const pts=new Map();let moved=0,downNode=null,pinch=null;
+box.addEventListener("pointerdown",e=>{if(e.button>0)return;box.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1){moved=0;downNode=e.target.closest(".node")}else downNode=null;pinch=null;box.classList.add("drag")});
+box.addEventListener("pointermove",e=>{
+  const p=pts.get(e.pointerId);if(!p)return;
+  if(pts.size===1){const dx=e.clientX-p.x,dy=e.clientY-p.y;T.x+=dx;T.y+=dy;moved+=Math.abs(dx)+Math.abs(dy);apply();if(moved>5)auto=false}
+  p.x=e.clientX;p.y=e.clientY;
+  if(pts.size===2){const [a,b]=[...pts.values()],r=box.getBoundingClientRect(),d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;if(pinch&&pinch.d>0){T.x+=mx-pinch.mx;T.y+=my-pinch.my;zoomAt(d/pinch.d,mx,my)}pinch={d,mx,my};moved=99}
+});
+function pup(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);pinch=null;if(!pts.size){box.classList.remove("drag");if(downNode&&moved<6&&e.type==="pointerup")select(downNode.dataset.id);downNode=null}}
+box.addEventListener("pointerup",pup);box.addEventListener("pointercancel",pup);
+box.addEventListener("wheel",e=>{e.preventDefault();const r=box.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.012:.0016)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+box.addEventListener("keydown",e=>{
+  const n=e.target.closest&&e.target.closest(".node");
+  if(n&&(e.key==="Enter"||e.key===" ")){e.preventDefault();select(n.dataset.id);return}
+  const w=box.clientWidth/2,h=box.clientHeight/2;
+  if(e.key==="+"||e.key==="="){zoomAt(1.25,w,h)}else if(e.key==="-"){zoomAt(.8,w,h)}else if(e.key==="0"){fit()}
+  else if(e.key.startsWith("Arrow")&&!n){const d=60;T.x+=e.key==="ArrowLeft"?d:e.key==="ArrowRight"?-d:0;T.y+=e.key==="ArrowUp"?d:e.key==="ArrowDown"?-d:0;apply();auto=false;e.preventDefault()}
+});
+$("#zin").onclick=()=>zoomAt(1.3,box.clientWidth/2,box.clientHeight/2);
+$("#zout").onclick=()=>zoomAt(1/1.3,box.clientWidth/2,box.clientHeight/2);
+$("#zreset").onclick=()=>fit();
+$("#zinfo").onclick=()=>openInfo();
+
+/* ---------- fullscreen ---------- */
+const stage=$("#stage");
+const isFs=()=>document.fullscreenElement===stage||document.webkitFullscreenElement===stage||stage.classList.contains("pfs");
+function updFs(){const on=isFs(),b=$("#zfs");b.setAttribute("aria-label",on?"전체화면 끝내기":"전체화면");b.title=on?"전체화면 끝내기":"전체화면";$("#fsIcon").innerHTML=on?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'}
+$("#zfs").onclick=async()=>{
+  if(isFs()){if(stage.classList.contains("pfs"))stage.classList.remove("pfs");else{try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(_){}}}
+  else{const rq=stage.requestFullscreen||stage.webkitRequestFullscreen;let ok=false;if(rq){try{await rq.call(stage);ok=true}catch(_){}}if(!ok)stage.classList.add("pfs")}
+  updFs();
+};
+document.addEventListener("fullscreenchange",updFs);document.addEventListener("webkitfullscreenchange",updFs);
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#results").hidden){closeResults();return}if(!$("#panel").hidden){closePanel();return}if(stage.classList.contains("pfs")){stage.classList.remove("pfs");updFs()}});
+
+/* ---------- list ---------- */
+function renderPills(){$("#pills").innerHTML=["all",...SEMS].map(k=>`<button class="pill" role="tab" data-sem="${k}" aria-selected="${k===sem}">${k==="all"?"전체":k}</button>`).join("")}
+function renderCats(){$("#cats").innerHTML=CATS.map(c=>`<button class="chip ${CAT[c]}" data-cat="${c}" aria-pressed="${catOn.has(c)}">${c}</button>`).join("")}
+function card(c,all){
+  const tags=[];if(all)tags.push('<span class="tag">4학년 전학기</span>');if(c.row==null)tags.push('<span class="tag warn">체계도 미표시</span>');
+  return`<button class="card${c.id===selId?" on":""}" data-id="${esc(c.id)}"><span class="r1"><b>${esc(c.name)}</b><span class="chip ${CAT[c.cat]}">${c.cat}</span></span>${c.sum?`<p>${esc(c.sum)}</p>`:'<p class="none">과목 설명 준비 중</p>'}${tags.length?`<span class="tags">${tags.join("")}</span>`:""}</button>`;
+}
+function renderAll(){
+  const f=a=>a.filter(c=>catOn.has(c.cat));
+  const groups=[...SEMS,"4-0"].map(k=>{const [y,s]=k.split("-").map(Number);return{k,y,s,list:f(COURSES.filter(c=>c.y===y&&c.s===s))}}).filter(g=>g.list.length);
+  const n=groups.reduce((t,g)=>t+g.list.length,0),cr=groups.reduce((t,g)=>t+g.list.reduce((a,c)=>a+c.cr,0),0);
+  const filt=catOn.size===CATS.length?"전체 과목":[...catOn].join(", ");
+  let h=`<p class="semline">${filt} · ${n}과목 · ${cr}학점</p>`;
+  h+=groups.length?groups.map(g=>`<p class="sub">${g.s===0?"4학년 전학기":g.y+"학년 "+g.s+"학기"} <span class="cnt">${g.list.length}과목</span></p>`+g.list.map(c=>card(c)).join("")).join(""):'<p class="empty">선택한 이수구분의 과목이 없어요.</p>';
+  $("#cards").innerHTML=h;
+}
+function renderCards(){
+  if(sem==="all")return renderAll();
+  const [y,s]=sem.split("-").map(Number);
+  const reg=COURSES.filter(c=>c.y===y&&c.s===s),all=y===4?COURSES.filter(c=>c.y===4&&c.s===0):[];
+  const f=a=>a.filter(c=>catOn.has(c.cat));
+  const cr=reg.reduce((t,c)=>t+c.cr,0);
+  let h=`<p class="semline">${y}학년 ${s}학기 · ${reg.length}과목 · ${cr}학점</p>`;
+  const a=f(reg),b=f(all);
+  h+=a.length?a.map(c=>card(c)).join(""):'<p class="empty">선택한 이수구분의 과목이 이 학기에는 없어요.</p>';
+  if(all.length){h+=`<p class="sub">4학년 전학기 과목</p>`+(b.length?b.map(c=>card(c,1)).join(""):'<p class="empty">선택한 이수구분의 과목이 없어요.</p>')}
+  $("#cards").innerHTML=h;
+}
+$("#pills").addEventListener("click",e=>{const b=e.target.closest(".pill");if(!b)return;sem=b.dataset.sem;renderPills();renderCards();$("#listView").scrollTop=0;setHash()});
+$("#cats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.cat;
+  if(catOn.size===CATS.length){catOn=new Set([c])}else if(catOn.has(c)){catOn.delete(c);if(!catOn.size)catOn=new Set(CATS)}else catOn.add(c);
+  renderCats();renderCards()});
+$("#cards").addEventListener("click",e=>{const b=e.target.closest(".card");if(b)select(b.dataset.id)});
+
+/* ---------- detail panel ---------- */
+function links(arr){
+  if(!arr||!arr.length)return'<p class="nolink">없음</p>';
+  return`<div class="row">${arr.map(e=>{const c=byId[e.id];const why=e.t==="check"?" · 확인 필요":e.t==="desc"?" · 과목 설명 기준":e.t==="or"?" · 또는 교강사 동의":"";return`<button class="link" data-go="${esc(c.id)}">${esc(c.name)}<small>${semShort(c)}${why}</small></button>`}).join("")}</div>`;
+}
+const INFO_HTML=`<div class="ph"><span></span><button class="x" data-close aria-label="닫기">${ICO.x}</button></div><h2>안내</h2><div class="info"><div class="lbl">선이수 과목</div><p>선이수 과목이 있는 과목은 선이수 과목을 듣지 않으면 수강이 제한돼요. 다만 교수님에 따라 수강이 허락될 수 있으니, 정확한 조건은 한양대학교 수강신청시스템 → 수강편람에서 확인하거나 학과 사무실이나 담당 교수님께 직접 문의하세요.</p><div class="lbl">기준 자료</div><p>과목명·학년·학기·이수구분·학점은 <a href="https://nuclear.hanyang.ac.kr/ko/education/curriculum/undergraduate">학과 홈페이지 2024–2027 학부 교육과정</a>, 선이수 관계와 체계도 배치는 학부 24-27과정 이수체계도(2026년 기준), 과목 설명은 원자력공학과 전공과목 소개 설명본을 따랐어요. '체계도 미표시'는 교육과정에는 있지만 2026 이수체계도에는 그려져 있지 않은 과목이에요. 실제 개설 여부와 수강 조건은 수강신청 시스템과 학과 공지에서 꼭 확인하세요.</p></div>`;
+function openInfo(){selId=null;markMap();const p=$("#panel");p.innerHTML=INFO_HTML;p.hidden=false;p.scrollTop=0;stage.classList.add("open");$("#backdrop").hidden=innerWidth>=960;setHash()}
+function renderPanel(){
+  const c=byId[selId],p=$("#panel");if(!c){p.hidden=true;return}
+  const hasOrig=c.desc||c.profs;
+  let h=`<div class="ph"><button class="back" data-close>${ICO.back}${semName(c)}</button><button class="x" data-close aria-label="닫기">${ICO.x}</button></div>`;
+  h+=`<h2>${esc(c.name)}</h2><div class="row"><span class="chip ${CAT[c.cat]}">${c.cat}</span><span class="tag">${c.cr}학점</span><span class="tag">${esc(c.code)} · ${c.unit}단위</span>${c.field?`<span class="tag">${FIELD[c.field]}</span>`:""}${c.row==null?'<span class="tag warn">체계도 미표시</span>':""}</div>`;
+  h+=c.sum?`<div class="sumbox"><div class="lbl">한 줄 요약</div><p>${esc(c.sum)}</p></div>`:`<div class="sumbox blank"><p>아직 과목 설명이 없어요. 수강신청 시스템의 강의계획서를 확인해 주세요.</p></div>`;
+  if(c.kw)h+=`<div class="lbl">주요 내용</div><div class="row">${c.kw.map(k=>`<span class="tag">${esc(k)}</span>`).join("")}</div>`;
+  if(c.method)h+=`<div class="lbl">수업 방식</div><div class="row">${c.method.map(k=>`<span class="tag">${esc(k)}</span>`).join("")}</div>`;
+  if(hasOrig){
+    const body=c.profs?c.profs.map(x=>`<h3>${esc(x.name)}</h3><p>${esc(x.text)}</p>`).join(""):`<p>${esc(c.desc)}</p>`;
+    h+=`<button class="more" aria-expanded="false" aria-controls="orig">원문 설명 전체 보기${ICO.down}</button><div class="orig" id="orig" hidden>${body}</div>`;
+  }
+  if(c.notes)h+=`<div class="note">${c.notes.map(n=>`<p>${esc(n)}</p>`).join("")}</div>`;
+  h+=`<hr><div class="lbl">선이수 과목</div>${pre[c.id]?'<p class="must">아래 과목을 듣지 않았다면 수강이 제한돼요. 교수님에 따라 수강이 허락될 수 있으니 한양대학교 수강신청시스템 → 수강편람에서 확인하거나 직접 문의하세요.</p>':""}${links(pre[c.id])}<div class="lbl">이 과목이 선이수인 과목</div>${links(post[c.id])}`;
+  if(c.org)h+=`<p class="meta">담당: ${esc(c.org)}</p>`;
+  if(c.row!=null&&view==="list")h+=`<button class="loc" data-loc>이수체계도에서 위치 보기</button>`;
+  p.innerHTML=h;p.hidden=false;p.scrollTop=0;
+  stage.classList.add("open");$("#backdrop").hidden=innerWidth>=960;
+}
+$("#panel").addEventListener("click",e=>{
+  if(e.target.closest("[data-close]")){closePanel();return}
+  const m=e.target.closest(".more");if(m){const o=$("#orig"),on=m.getAttribute("aria-expanded")!=="true";m.setAttribute("aria-expanded",on);o.hidden=!on;m.firstChild.textContent=on?"원문 설명 접기":"원문 설명 전체 보기";return}
+  const g=e.target.closest("[data-go]");if(g){select(g.dataset.go,true);return}
+  if(e.target.closest("[data-loc]")){const id=selId;setView("map");select(id,true);}
+});
+$("#backdrop").onclick=()=>closePanel();
+function select(id,follow){
+  const c=byId[id];if(!c)return;selId=id;
+  if(view==="list"&&sem!=="all"&&(follow||c.y+"-"+(c.s||1)!==sem)){const k=c.s===0?(sem.startsWith("4-")?sem:"4-1"):c.y+"-"+c.s;if(k!==sem){sem=k;renderPills()}}
+  if(view==="list"){renderCards();if(follow){const el=document.querySelector(`.card[data-id="${id}"]`);if(el)el.scrollIntoView({block:"center"})}}
+  renderPanel();markMap();
+  if(view==="map")requestAnimationFrame(()=>follow||!visible(id)?centerOn(id):0);
+  setHash();
+}
+function visible(id){const c=byId[id];if(!c||c.row==null)return true;const w=box.clientWidth,sheet=visH();const x=T.x+c.x*T.k,y=T.y+c.yy*T.k;return x>=0&&y>=0&&x+BW*T.k<=w&&y+BH*T.k<=sheet}
+function closePanel(){selId=null;$("#panel").hidden=true;$("#backdrop").hidden=true;stage.classList.remove("open");markMap();if(view==="list")renderCards();setHash()}
+
+/* ---------- search ---------- */
+const norm=s=>String(s).toLowerCase().replace(/\s+/g,"");
+function closeResults(){$("#results").hidden=true}
+function search(){
+  const q=norm($("#q").value),r=$("#results");
+  if(!q){closeResults();return}
+  const hit=COURSES.map(c=>{const n=norm(c.name),score=n.startsWith(q)?3:n.includes(q)?2:norm((c.kw||[]).join(" ")+c.label).includes(q)?1:norm((c.sum||"")+(c.desc||"")).includes(q)?.5:0;return{c,score}}).filter(x=>x.score).sort((a,b)=>b.score-a.score||a.c.y-b.c.y).slice(0,10);
+  r.innerHTML=hit.length?hit.map(({c})=>`<button data-id="${esc(c.id)}"><span>${esc(c.name)}</span><small>${semShort(c)}</small></button>`).join(""):'<p class="none">찾는 과목이 없어요.</p>';
+  r.hidden=false;
+}
+$("#q").addEventListener("input",search);
+$("#q").addEventListener("focus",search);
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$("#results button");if(b)b.click()}});
+$("#results").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;closeResults();$("#q").blur();$("#top").classList.remove("searching");$("#sbtn").setAttribute("aria-expanded","false");select(b.dataset.id,true)});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest(".srch"))closeResults()});
+$("#sbtn").onclick=()=>{const t=$("#top"),on=!t.classList.contains("searching");t.classList.toggle("searching",on);$("#sbtn").setAttribute("aria-expanded",on);if(on)$("#q").focus()};
+
+/* ---------- views & hash ---------- */
+function setView(v){
+  view=v;$("#tabMap").setAttribute("aria-selected",v==="map");$("#tabList").setAttribute("aria-selected",v==="list");
+  $("#mapView").hidden=v!=="map";$("#listView").hidden=v!=="list";
+  if(v==="list"){renderPills();renderCats();renderCards()}
+  if(selId)renderPanel();
+  setHash();
+}
+function setHash(){const h=selId?"#c-"+selId:view==="list"?"#s-"+sem:"#map";if(location.hash!==h)history.replaceState(null,"",h)}
+function readHash(){
+  const h=location.hash.slice(1);
+  if(h.startsWith("c-")&&byId[h.slice(2)]){select(h.slice(2))}
+  else if(/^s-([1-4]-[12]|all)$/.test(h)){sem=h.slice(2);setView("list")}
+  else if(h==="list"){setView("list")}
+  else if(h==="map"){setView("map")}
+}
+$("#tabMap").onclick=()=>setView("map");
+$("#tabList").onclick=()=>setView("list");
+addEventListener("hashchange",readHash);
+addEventListener("resize",()=>{if(!$("#panel").hidden)$("#backdrop").hidden=innerWidth>=960});
+
+drawMap();renderPills();renderCats();renderCards();fit();last={w:box.clientWidth,h:box.clientHeight};readHash();
+}
+</script>
+</body>
+</html>

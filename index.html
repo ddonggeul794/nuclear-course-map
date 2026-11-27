@@ -128,10 +128,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sumbox .lbl{margin:0 0 4px}
 .sumbox p{margin:0;font-size:16px}
 .sumbox.blank p{color:var(--muted);font-size:15px}
-.more{border:0;background:none;color:var(--acc);font-size:15px;padding:8px 0;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.more{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;margin:16px 0 6px;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-size:16px;font-weight:500}
+.more:hover{background:#0b3a68}
+.more[aria-expanded=true]{background:var(--bg);color:var(--acc);border-color:var(--line2)}
+.more[aria-expanded=true]:hover{border-color:var(--acc)}
 .more svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;transition:transform .2s}
 .more[aria-expanded=true] svg{transform:rotate(180deg)}
-.orig{font-size:15px;line-height:1.75}
+.orig{font-size:15px;line-height:1.75;margin-top:10px}
 .orig p{margin:0 0 10px}
 .orig h3{font-size:15px;font-weight:600;margin:12px 0 4px}
 .note{background:var(--warnbg);color:var(--warnink);border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}
